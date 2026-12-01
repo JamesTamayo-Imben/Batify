@@ -6,7 +6,7 @@ import Icon from '../components/Icon'
 import ShareOptions from '../components/ShareOptions'
 import Turnstile from '../components/Turnstile'
 import { postJSON } from '../lib/ajax'
-import { SLOTS } from '../lib/ads'
+import { AADS_ZONES, SLOTS } from '../lib/ads'
 import { fireConfetti } from '../lib/confetti'
 import { formatDate, fromLocalInput } from '../lib/dates'
 import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
@@ -136,7 +136,7 @@ function Result({ result, f, campaign, onCreateAnother }) {
       <div className="text-center">
         <button type="button" className="btn-ghost" onClick={onCreateAnother}>Create another letter</button>
       </div>
-      <AdSlot slot={SLOTS.create} />
+      <AdSlot slot={SLOTS.create} zone={AADS_ZONES.create} />
     </div>
   )
 }

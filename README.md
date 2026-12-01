@@ -259,6 +259,11 @@ The client template is [`.env.local.example`](.env.local.example). Copy it to
 | `VITE_ADSENSE_SLOT_HOME` | Optional AdSense slot for the home page. |
 | `VITE_ADSENSE_SLOT_CREATE` | Optional AdSense slot for the create page. |
 | `VITE_ADSENSE_SLOT_PUBLIC` | Optional AdSense slot for public birthday pages. |
+| `VITE_AADS_ZONE_HOME` | Optional A-Ads zone ID for the home page. |
+| `VITE_AADS_ZONE_CREATE` | Optional A-Ads zone ID for the create page. |
+| `VITE_AADS_ZONE_PUBLIC` | Optional A-Ads zone ID for public birthday pages. |
+| `VITE_AADS_ZONE_EDIT` | Optional A-Ads zone ID for the `/edit` link-entry page (not the owner dashboard). |
+| `VITE_AADS_ZONE_HISTORY` | Optional A-Ads zone ID for the `/history` page. |
 
 Vite embeds `VITE_*` values in browser assets. Only use public values in these
 variables. **Never put a Supabase secret/service-role key, Google OAuth client
@@ -469,6 +474,18 @@ its surrounding spacing only after AdSense reports a filled ad; empty or
 unfilled units are hidden. Batify cannot choose whether the network serves
 text, image, or video creatives. Local development is not a reliable way to
 verify ad delivery.
+
+## Optional: A-Ads
+
+A-Ads can be used instead of AdSense with its provided Adaptive iframe embed;
+Batify does not inject a separate ad script. Create a wallet or account, create a banner zone, then set the zone
+IDs in the `VITE_AADS_ZONE_*` variables above. Rebuild and redeploy after changing the values.
+
+A configured A-Ads zone takes precedence over AdSense for that placement.
+The same zone ID can be used for multiple placements if that matches the
+generated embed and your A-Ads account settings.
+A-Ads and AdSense can therefore be swapped or changed without adding scripts
+to Batify's page components.
 
 ## Development and tests
 

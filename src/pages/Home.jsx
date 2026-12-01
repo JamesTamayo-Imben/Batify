@@ -7,7 +7,7 @@ import FlipCountdown from '../components/FlipCountdown'
 import GiftBox3D from '../components/GiftBox3D'
 import GiftArt from '../components/art/GiftArt'
 import Icon from '../components/Icon'
-import { SLOTS } from '../lib/ads'
+import { AADS_ZONES, SLOTS } from '../lib/ads'
 import { GIFTS } from '../lib/gifts'
 import { fireConfetti } from '../lib/confetti'
 import { CAMPAIGN_COLUMNS, isCampaignActive, isPriorityPreviewAvailable, millisecondsUntilManilaMidnight, occasionOf, previewThemeForCampaign, priorityEventCountdown } from '../lib/campaigns'
@@ -309,7 +309,7 @@ export default function Home() {
         </div>
       </section>
 
-      <AdSlot slot={SLOTS.home} />
+      <AdSlot slot={SLOTS.home} zone={AADS_ZONES.home} />
     </div>
   )
 }

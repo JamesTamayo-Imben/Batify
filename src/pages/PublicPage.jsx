@@ -15,7 +15,7 @@ import ShareOptions from '../components/ShareOptions'
 import { useCampaignTheme } from '../components/CampaignThemeProvider'
 import Turnstile from '../components/Turnstile'
 import NotFound from './NotFound'
-import { SLOTS } from '../lib/ads'
+import { AADS_ZONES, SLOTS } from '../lib/ads'
 import { postForm, postJSON } from '../lib/ajax'
 import { fireConfetti } from '../lib/confetti'
 import { formatDate, formatDateTime, formatShort } from '../lib/dates'
@@ -566,7 +566,7 @@ export default function PublicPage() {
         </Link>
       </div>
 
-      <AdSlot slot={SLOTS.public} />
+      <AdSlot slot={SLOTS.public} zone={AADS_ZONES.public} />
     </div>
   )
 }

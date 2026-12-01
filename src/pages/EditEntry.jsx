@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { forgetPage, loadMyPages } from '../lib/mypages'
 import useTitle from '../lib/useTitle'
 import Icon from '../components/Icon'
+import AdSlot from '../components/AdSlot'
+import { AADS_ZONES } from '../lib/ads'
 
 function extractToken(input) {
   const m = input.trim().match(/[a-z0-9]{32}/i)
@@ -52,6 +54,7 @@ export default function EditEntry() {
       )}
 
       <p className="mt-10 text-muted">Lost your link? Edit links cannot be recovered. <Link to="/create" className="link">Write a new letter</Link></p>
+      <AdSlot zone={AADS_ZONES.editEntry} />
     </div>
   )
 }

@@ -2,12 +2,39 @@ import { useEffect, useRef, useState } from 'react'
 
 const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT
 
+function AAdsSlot({ zone, className = '' }) {
+  if (!zone) return null
+
+  const src = `https://acceptable.a-ads.com/${encodeURIComponent(zone)}/?size=Adaptive`
+  return (
+    <aside className={`mx-auto my-10 w-full overflow-hidden text-center ${className}`} aria-label="Advertisement">
+      <p className="mb-1 text-[10px] uppercase tracking-widest text-slate-400">Advertisement</p>
+      <iframe
+        title="Advertisement"
+        src={src}
+        data-aa={zone}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        style={{
+          border: 0,
+          padding: 0,
+          width: '70%',
+          height: 'auto',
+          overflow: 'hidden',
+          display: 'block',
+          margin: 'auto',
+        }}
+      />
+    </aside>
+  )
+}
+
 /**
- * Responsive AdSense unit. Renders nothing when VITE_ADSENSE_CLIENT is unset.
+ * AdSense or A-Ads unit. Renders nothing when neither provider is configured.
  * Placement rules (see README): never inside the send form, never over / next to
  * media, never on the owner dashboard.
  */
-export default function AdSlot({ slot, className = '', client = CLIENT }) {
+function AdSenseSlot({ slot, className = '', client = CLIENT }) {
   const adRef = useRef(null)
   const pushedSlot = useRef('')
   const [status, setStatus] = useState('pending')
@@ -73,4 +100,9 @@ export default function AdSlot({ slot, className = '', client = CLIENT }) {
       />
     </aside>
   )
+}
+
+export default function AdSlot({ slot, className = '', client = CLIENT, zone = '' }) {
+  if (zone) return <AAdsSlot zone={zone} className={className} />
+  return <AdSenseSlot slot={slot} className={className} client={client} />
 }

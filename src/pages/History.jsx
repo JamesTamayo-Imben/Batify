@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AdSlot from '../components/AdSlot'
 import Icon from '../components/Icon'
+import { AADS_ZONES } from '../lib/ads'
 import { clearHistory, readHistory } from '../lib/history'
 import { formatDateTime } from '../lib/dates'
 import useTitle from '../lib/useTitle'
@@ -53,6 +55,7 @@ export default function History() {
           <Link to="/create" className="btn-primary mt-4">Write a letter</Link>
         </div>
       )}
+      <AdSlot zone={AADS_ZONES.history} />
     </section>
   )
 }

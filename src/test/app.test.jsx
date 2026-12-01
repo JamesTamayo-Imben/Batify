@@ -42,6 +42,16 @@ import History from '../pages/History'
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs(); localStorage.clear(); sessionStorage.clear() })
 
 describe('AdSlot', () => {
+  it('renders an Adaptive A-Ads iframe when a zone is configured', () => {
+    const { container } = render(<AdSlot zone="2463909" />)
+    const iframe = container.querySelector('iframe')
+    expect(iframe).toBeTruthy()
+    expect(iframe.title).toBe('Advertisement')
+    expect(iframe.src).toBe('https://acceptable.a-ads.com/2463909/?size=Adaptive')
+    expect(iframe.dataset.aa).toBe('2463909')
+    expect(iframe.loading).toBe('lazy')
+  })
+
   it('only shows ad spacing and its label when AdSense reports a filled unit', async () => {
     const originalAdsbygoogle = window.adsbygoogle
     const push = vi.fn()
