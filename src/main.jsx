@@ -10,6 +10,8 @@ import './styles/seasonal.css'
 
 import NavShell from './components/NavShell'
 import CampaignThemeProvider from './components/CampaignThemeProvider'
+import CookieConsent from './components/CookieConsent'
+import RequireCookieConsent from './components/RequireCookieConsent'
 const Home = lazy(() => import('./pages/Home'))
 const About = lazy(() => import('./pages/About'))
 const AboutDeveloper = lazy(() => import('./pages/AboutDeveloper'))
@@ -38,7 +40,7 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/faq" element={<FAQ />} />
-            <Route path="/create" element={<Create />} />
+            <Route path="/create" element={<RequireCookieConsent><Create /></RequireCookieConsent>} />
             <Route path="/edit" element={<EditEntry />} />
             <Route path="/edit/:token" element={<EditPage />} />
             <Route path="/admin" element={<Admin />} />
@@ -47,6 +49,7 @@ function App() {
           </Route>
         </Routes>
       </Suspense>
+      <CookieConsent />
     </BrowserRouter>
   )
 }

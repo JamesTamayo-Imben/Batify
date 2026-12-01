@@ -460,7 +460,8 @@ app with real user data.
 To enable ads, configure `VITE_ADSENSE_CLIENT` and the real
 `VITE_ADSENSE_SLOT_HOME`, `VITE_ADSENSE_SLOT_CREATE`, and
 `VITE_ADSENSE_SLOT_PUBLIC` ad-unit IDs in `.env.local` and in the production
-host's build environment, then rebuild and redeploy. Create the display units
+host's build environment, then rebuild and redeploy. The AdSense script and ad
+units load only after a visitor accepts cookie preferences. Create the display units
 in AdSense; placeholder IDs will not serve ads. Use the exact `VITE_` variable
 names: for example, `SLOT_HOME` will not configure the home placement; use
 `VITE_ADSENSE_SLOT_HOME`. Ads are placed below the main
@@ -486,6 +487,14 @@ The same zone ID can be used for multiple placements if that matches the
 generated embed and your A-Ads account settings.
 A-Ads and AdSense can therefore be swapped or changed without adding scripts
 to Batify's page components.
+
+## Cookie preferences
+
+On first visit, Batify asks whether to allow or reject advertising cookies and
+similar technologies. Ads load only after acceptance. Rejecting returns visitors
+to Home and disables page creation; they can still browse other pages. Cookie
+preferences can be changed from the site footer. This setting does not clear
+cookies or data already stored by third-party providers.
 
 ## Development and tests
 

@@ -4,28 +4,6 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-// Injects the AdSense <script> into <head> at build time, only when
-// VITE_ADSENSE_CLIENT is set (so dev / unconfigured builds stay clean).
-function adsensePlugin(client) {
-  return {
-    name: 'batify-adsense',
-    transformIndexHtml() {
-      if (!client) return []
-      return [
-        {
-          tag: 'script',
-          attrs: {
-            async: true,
-            crossorigin: 'anonymous',
-            src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`,
-          },
-          injectTo: 'head',
-        },
-      ]
-    },
-  }
-}
-
 // Adds absolute og:image tags when VITE_SITE_URL is set (crawlers need absolute URLs).
 function socialImagePlugin(siteUrl) {
   return {
@@ -77,7 +55,6 @@ export default defineConfig(({ mode }) => {
     test: { environment: 'jsdom', setupFiles: ['./src/test/setup.js'], css: false },
     plugins: [
       react(),
-      adsensePlugin(env.VITE_ADSENSE_CLIENT),
       socialImagePlugin(env.VITE_SITE_URL),
       infinityFreePreviewConfigPlugin(env),
       devManifestLinkPlugin(),

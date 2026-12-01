@@ -38,21 +38,34 @@ import { adminAuth, sb } from '../lib/supabase'
 import { containsBlockedLanguage } from '../lib/contentFilter'
 import { clearHistory, readHistory, recordHistory } from '../lib/history'
 import History from '../pages/History'
+import CookieConsent from '../components/CookieConsent'
+import RequireCookieConsent from '../components/RequireCookieConsent'
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs(); localStorage.clear(); sessionStorage.clear() })
 
 describe('AdSlot', () => {
-  it('renders an Adaptive A-Ads iframe when a zone is configured', () => {
+  it('does not load third-party ads before cookie consent', () => {
     const { container } = render(<AdSlot zone="2463909" />)
+    expect(container.firstChild).toBeNull()
+  })
+
+  it('renders an Adaptive A-Ads iframe and optional advertiser link', () => {
+    localStorage.setItem('batify:cookie-consent', 'accepted')
+    const { container } = render(<AdSlot zone="2463921" showAdvertiseLink />)
     const iframe = container.querySelector('iframe')
     expect(iframe).toBeTruthy()
     expect(iframe.title).toBe('Advertisement')
-    expect(iframe.src).toBe('https://acceptable.a-ads.com/2463909/?size=Adaptive')
-    expect(iframe.dataset.aa).toBe('2463909')
+    expect(iframe.src).toBe('https://acceptable.a-ads.com/2463921/?size=Adaptive')
+    expect(iframe.dataset.aa).toBe('2463921')
     expect(iframe.loading).toBe('lazy')
+    const advertiseLink = screen.getByRole('link', { name: 'Advertise here' })
+    expect(advertiseLink.href).toBe('https://aads.com/campaigns/new/?source_id=2463921&source_type=ad_unit&partner=2463921')
+    expect(advertiseLink.target).toBe('_blank')
+    expect(advertiseLink.rel).toContain('noopener')
   })
 
   it('only shows ad spacing and its label when AdSense reports a filled unit', async () => {
+    localStorage.setItem('batify:cookie-consent', 'accepted')
     const originalAdsbygoogle = window.adsbygoogle
     const push = vi.fn()
     window.adsbygoogle = { push }
@@ -80,8 +93,42 @@ describe('AdSlot', () => {
   })
 
   it('renders nothing when an ad-unit ID is not configured', () => {
+    localStorage.setItem('batify:cookie-consent', 'accepted')
     const { container } = render(<AdSlot client="ca-pub-test" slot="" />)
     expect(container.firstChild).toBeNull()
+  })
+})
+
+describe('cookie consent', () => {
+  it('lets visitors accept to continue creating a page', async () => {
+    render(
+      <MemoryRouter initialEntries={['/create']}>
+        <Routes>
+          <Route path="/create" element={<RequireCookieConsent><p>Create page</p></RequireCookieConsent>} />
+        </Routes>
+        <CookieConsent />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Allow cookies' }))
+    expect(await screen.findByText('Create page')).toBeTruthy()
+    expect(localStorage.getItem('batify:cookie-consent')).toBe('accepted')
+  })
+
+  it('sends visitors home if they reject cookies', async () => {
+    render(
+      <MemoryRouter initialEntries={['/create']}>
+        <Routes>
+          <Route path="/create" element={<RequireCookieConsent><p>Create page</p></RequireCookieConsent>} />
+          <Route path="/" element={<p>Home page</p>} />
+        </Routes>
+        <CookieConsent />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reject cookies' }))
+    expect(await screen.findByText('Home page')).toBeTruthy()
+    expect(localStorage.getItem('batify:cookie-consent')).toBe('rejected')
   })
 })
 

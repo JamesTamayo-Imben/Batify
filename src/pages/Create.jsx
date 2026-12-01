@@ -136,7 +136,7 @@ function Result({ result, f, campaign, onCreateAnother }) {
       <div className="text-center">
         <button type="button" className="btn-ghost" onClick={onCreateAnother}>Create another letter</button>
       </div>
-      <AdSlot slot={SLOTS.create} zone={AADS_ZONES.create} />
+      <AdSlot slot={SLOTS.create} zone={AADS_ZONES.create} showAdvertiseLink />
     </div>
   )
 }
@@ -347,6 +347,7 @@ export default function Create() {
           ))}
         </div>
         <Link to="/" className="btn-ghost mt-7">Back to Batify</Link>
+        <AdSlot slot={SLOTS.create} zone={AADS_ZONES.create} showAdvertiseLink />
       </section>
     )
   }
@@ -514,6 +515,7 @@ export default function Create() {
         </div>
         <p className="mt-3 text-center text-sm text-muted">This is how friends will see your envelope.</p>
       </aside>
+      <AdSlot slot={SLOTS.create} zone={AADS_ZONES.create} showAdvertiseLink />
     </div>
   )
 }

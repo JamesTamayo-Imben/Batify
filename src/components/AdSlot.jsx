@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
+import { useCookieConsent } from '../lib/cookieConsent'
 
 const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT
+const ADSENSE_SCRIPT_ID = 'batify-adsense-script'
 
-function AAdsSlot({ zone, className = '' }) {
+function loadAdsenseScript(client) {
+  if (document.getElementById(ADSENSE_SCRIPT_ID)) return
+
+  const script = document.createElement('script')
+  script.id = ADSENSE_SCRIPT_ID
+  script.async = true
+  script.crossOrigin = 'anonymous'
+  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`
+  document.head.appendChild(script)
+}
+
+function AAdsSlot({ zone, className = '', showAdvertiseLink = false }) {
   if (!zone) return null
 
   const src = `https://acceptable.a-ads.com/${encodeURIComponent(zone)}/?size=Adaptive`
@@ -25,6 +38,17 @@ function AAdsSlot({ zone, className = '' }) {
           margin: 'auto',
         }}
       />
+      {showAdvertiseLink && (
+        <a
+          href={`https://aads.com/campaigns/new/?source_id=${encodeURIComponent(zone)}&source_type=ad_unit&partner=${encodeURIComponent(zone)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mx-auto block w-fit rounded-b px-2.5 py-1 text-[13px] text-slate-700 no-underline"
+          style={{ backgroundColor: '#F8F8F9' }}
+        >
+          Advertise here
+        </a>
+      )}
     </aside>
   )
 }
@@ -63,6 +87,7 @@ function AdSenseSlot({ slot, className = '', client = CLIENT }) {
     const slotKey = `${client}:${slot}`
     if (pushedSlot.current !== slotKey) {
       try {
+        loadAdsenseScript(client)
         ;(window.adsbygoogle = window.adsbygoogle || []).push({})
         pushedSlot.current = slotKey
       } catch (error) {
@@ -102,7 +127,9 @@ function AdSenseSlot({ slot, className = '', client = CLIENT }) {
   )
 }
 
-export default function AdSlot({ slot, className = '', client = CLIENT, zone = '' }) {
-  if (zone) return <AAdsSlot zone={zone} className={className} />
+export default function AdSlot({ slot, className = '', client = CLIENT, zone = '', showAdvertiseLink = false }) {
+  const consent = useCookieConsent()
+  if (consent !== 'accepted') return null
+  if (zone) return <AAdsSlot zone={zone} className={className} showAdvertiseLink={showAdvertiseLink} />
   return <AdSenseSlot slot={slot} className={className} client={client} />
 }
