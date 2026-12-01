@@ -22,7 +22,7 @@ export default function GiftBox3D({ gift = 'flower', open = false, size = 96, li
   const g = giftColors(gift)
   const eventBox = EVENT_BOXES[theme]
   const boxColor = color || eventBox?.color || g.color
-  const style = { '--b': `${size}px`, '--gb-color': boxColor, '--gb-color2': boxColor, '--gb-ribbon': ribbon || eventBox?.ribbon || g.ribbon }
+  const style = { '--b': typeof size === 'number' ? `${size}px` : size, '--gb-color': boxColor, '--gb-color2': boxColor, '--gb-ribbon': ribbon || eventBox?.ribbon || g.ribbon }
   return (
     <div className={`gb ${open ? 'is-open' : ''} ${live ? 'is-live' : ''} ${className}`} style={style} aria-hidden="true">
       <div className="gb-shadow" />

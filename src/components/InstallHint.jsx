@@ -58,10 +58,10 @@ export default function InstallHint({ installPrompt, installed, onInstall, insta
     <aside aria-label="Install Batify" className="fixed inset-x-3 bottom-[calc(4.9rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-2xl border-2 border-ink bg-sun p-4 pr-14 shadow-sticker md:inset-x-auto md:bottom-4 md:right-4">
       <p className="text-sm font-semibold">
         {installPrompt
-          ? 'Keep Batify close by. Install it for a handy home-screen shortcut.'
+          ? 'Install Batify for a handy home-screen shortcut. Your browser will ask you to confirm.'
           : iosInstructions
             ? <>Add Batify to your home screen: tap <Icon name="share" size={16} className="inline -translate-y-px" label="Share" /> then choose “Add to Home Screen”.</>
-            : 'Want quicker access? Use your browser menu to install Batify or add it to your home screen.'}
+            : 'Want quicker access? Click Install Batify below to open the install prompt, or use your browser menu to add Batify to your home screen.'}
       </p>
       {installPrompt && <button type="button" className="btn-primary btn-sm mt-3" onClick={onInstall}>Install Batify</button>}
       {installError && <p role="alert" className="mt-2 text-sm font-semibold text-flag">{installError}</p>}

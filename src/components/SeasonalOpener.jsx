@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { customColorOf } from '../lib/themes'
+import GiftBox3D from './GiftBox3D'
 
 const CHRISTMAS_TREE_COLOR = '#176B45'
 const CHRISTMAS_GIFT_BOX_COLOR = '#C92F20'
@@ -20,15 +21,187 @@ const GIFT_PALETTES = {
   anniversary: { box: '#C98B57', ribbon: '#F7D983' },
 }
 
-function SeasonalMark({ theme, className = '', treeColor }) {
+const CHRISTMAS_ORNAMENTS = [
+  [28, 43], [72, 49], [20, 61], [58, 65], [34, 75], [81, 72],
+]
+
+const CHRISTMAS_LIGHTS = [
+  [48, 23, '#FFD34E'], [39, 31, '#55D6FF'], [59, 34, '#FF5B63'],
+  [31, 42, '#FFE66D'], [51, 42, '#65F0A5'], [69, 46, '#FF6BD6'],
+  [25, 55, '#55D6FF'], [43, 53, '#FF5B63'], [62, 57, '#FFD34E'], [76, 59, '#65F0A5'],
+  [19, 69, '#FF6BD6'], [36, 67, '#FFE66D'], [55, 69, '#55D6FF'], [72, 72, '#FF5B63'],
+  [29, 81, '#65F0A5'], [48, 79, '#FF6BD6'], [65, 82, '#FFD34E'],
+]
+
+const FIREWORK_BURSTS = [
+  { x: 58, y: 30, size: 76, rays: 32, color: '#FFD36B', delay: '1.02s', depth: 24 },
+  { x: 23, y: 50, size: 42, rays: 20, color: '#FF718E', delay: '1.38s', depth: -8 },
+  { x: 80, y: 48, size: 44, rays: 22, color: '#6BE5FF', delay: '1.72s', depth: 10 },
+]
+
+function NewYearFireworks({ className = '', isOpening }) {
+  return (
+    <div className={`new-year-scene ${className} ${isOpening ? 'is-launching' : ''}`} aria-hidden="true">
+      <div className="new-year-sky-glow" />
+      <div className="firework-launcher">
+        <span className="firework-stick" />
+        <span className="firework-rocket">
+          <span className="firework-rocket-band" />
+        </span>
+        <span className="firework-fuse" />
+        <span className="firework-fuse-spark" />
+      </div>
+      {FIREWORK_BURSTS.map((burst) => (
+        <div
+          key={burst.color}
+          className="firework-burst"
+          style={{
+            '--burst-x': `${burst.x}%`,
+            '--burst-y': `${burst.y}%`,
+            '--burst-size': `${burst.size}%`,
+            '--burst-color': burst.color,
+            '--burst-delay': burst.delay,
+            '--burst-depth': `${burst.depth}px`,
+          }}
+        >
+          <span className="firework-core" />
+          <span className="firework-ring" />
+          {Array.from({ length: burst.rays }, (_, index) => {
+            const angle = (360 / burst.rays) * index
+            const length = 58 + ((index * 17 + burst.rays) % 43)
+            return (
+              <span
+                key={index}
+                className="firework-ray"
+                style={{
+                  '--ray-angle': `${angle}deg`,
+                  '--ray-length': `${length}%`,
+                }}
+              />
+            )
+          })}
+        </div>
+      ))}
+      <span className="firework-star firework-star--one" />
+      <span className="firework-star firework-star--two" />
+      <span className="firework-star firework-star--three" />
+      <span className="firework-star firework-star--four" />
+    </div>
+  )
+}
+
+function ChristmasLightString() {
+  const [glowingColor, setGlowingColor] = useState(null)
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+
+    let startTimer
+    let endTimer
+    let active = true
+    let previousColor = null
+    const pulse = () => {
+      startTimer = window.setTimeout(() => {
+        if (!active) return
+        const colors = [...new Set(CHRISTMAS_LIGHTS.map(([, , color]) => color))]
+        const availableColors = colors.filter((color) => color !== previousColor)
+        const nextColor = availableColors[Math.floor(Math.random() * availableColors.length)]
+        previousColor = nextColor
+        setGlowingColor(nextColor)
+        endTimer = window.setTimeout(() => {
+          if (!active) return
+          setGlowingColor(null)
+          pulse()
+        }, 420)
+      }, 900 + Math.random() * 1800)
+    }
+
+    pulse()
+    return () => {
+      active = false
+      window.clearTimeout(startTimer)
+      window.clearTimeout(endTimer)
+    }
+  }, [])
+
+  return (
+    <div className="christmas-light-string">
+      {CHRISTMAS_LIGHTS.map(([left, top, color]) => (
+        <span
+          key={`${left}-${top}`}
+          className={`christmas-light ${glowingColor === color ? 'is-glowing' : ''}`}
+          style={{
+            '--bulb-x': `${left}%`,
+            '--bulb-y': `${top}%`,
+            '--light-color': color,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+function SeasonalMark({ theme, className = '', treeColor, giftBoxColor, isOpening, renderGift = false }) {
   if (theme === 'christmas') {
+    if (!renderGift) {
+      return (
+        <svg viewBox="0 0 100 110" className={className} aria-hidden="true">
+          <path d="m50 5 7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#F7C531" />
+          <path d="M50 24 33 47h10L25 67h15L20 89h60L60 67h15L57 47h10z" fill={treeColor || CHRISTMAS_TREE_COLOR} stroke="#14142B" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M43 89v15h14V89" fill="#8C542E" stroke="#14142B" strokeWidth="3" strokeLinejoin="round" />
+          <circle cx="43" cy="57" r="3.5" fill="#E05170" />
+          <circle cx="60" cy="73" r="3.5" fill="#F7C531" />
+          <circle cx="39" cy="84" r="3.5" fill="#55D6FF" />
+        </svg>
+      )
+    }
+
     return (
-      <svg viewBox="0 0 100 120" className={className} aria-hidden="true">
-        <path d="M50 5l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#F7C531" stroke="#14142B" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M50 20L19 58h18L14 83h25L24 105h52L61 83h25L63 58h18z" fill={treeColor} stroke="#14142B" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M42 105v11h16v-11" fill="#8C542E" stroke="#14142B" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="40" cy="58" r="4" fill="#C92F20" /><circle cx="60" cy="73" r="4" fill="#F7C531" /><circle cx="43" cy="88" r="4" fill="#C92F20" />
-      </svg>
+      <div className={`christmas-scene ${className}`} style={{ '--christmas-tree': treeColor }} aria-hidden="true">
+        <div className="christmas-floor" />
+        <div className="christmas-tree-rig">
+          <div className="christmas-tree-visual">
+            <div className="christmas-star">
+              <span />
+            </div>
+            <div className="christmas-trunk" />
+            <div className="christmas-layer christmas-layer--1" />
+            <div className="christmas-layer christmas-layer--2" />
+            <div className="christmas-layer christmas-layer--3" />
+            <div className="christmas-layer christmas-layer--4" />
+            <div className="christmas-layer christmas-layer--5" />
+            <svg className="christmas-garlands" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M38 30C48 43 56 43 68 48" />
+              <path d="M24 47C34 58 58 58 82 68" />
+              <path d="M16 67C30 78 62 79 86 85" />
+            </svg>
+            {CHRISTMAS_ORNAMENTS.map(([left, top], index) => (
+              <span
+                key={`${left}-${top}`}
+                className="christmas-bulb"
+                style={{
+                  '--bulb-x': `${left}%`,
+                  '--bulb-y': `${top}%`,
+                  '--bulb-delay': `${index * -0.12}s`,
+                }}
+              />
+            ))}
+            <ChristmasLightString />
+          </div>
+          {renderGift && (
+            <div className="seasonal-gift seasonal-gift--3d">
+              <GiftBox3D
+                gift="flower"
+                size="var(--gift-size)"
+                live
+                open={isOpening}
+                theme="christmas"
+                color={giftBoxColor}
+              />
+            </div>
+          )}
+        </div>
+      </div>
     )
   }
   if (theme === 'halloween') {
@@ -58,6 +231,9 @@ function SeasonalMark({ theme, className = '', treeColor }) {
         <path d="M50 18v12m-6-6h12" stroke="#C92F52" strokeWidth="4" strokeLinecap="round" />
       </svg>
     )
+  }
+  if (theme === 'new_year' && renderGift) {
+    return <NewYearFireworks className={className} isOpening={isOpening} />
   }
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
@@ -135,39 +311,56 @@ export default function SeasonalOpener({
         if (permission !== 'granted') throw new Error('Motion permission was not granted.')
       }
       setShakeEnabled(true)
-      setMessage(`Shake enabled. Shake your phone 3 times to open, or tap the ${name}.`)
+      setMessage(theme === 'new_year'
+        ? 'Shake enabled. Shake your phone 3 times to launch, or tap to light the fuse.'
+        : `Shake enabled. Shake your phone 3 times to open, or tap the ${name}.`)
     } catch (error) {
       setMessage('Shake could not be enabled. Tap the illustration to open the letter.')
     }
   }
 
   return (
-    <div className={`seasonal-opener ${className} ${step > 0 ? 'is-opening' : ''}`}>
+    <div className={`seasonal-opener ${theme === 'christmas' ? 'seasonal-opener--christmas' : ''} ${theme === 'new_year' ? 'seasonal-opener--new-year' : ''} ${className} ${step > 0 ? 'is-opening' : ''}`}>
       <div className="seasonal-letter" aria-hidden="true">
         <span>A letter for you</span>
         <strong>{title}</strong>
         {letterText && <p>{letterText}</p>}
       </div>
-      <svg className="seasonal-gift" viewBox="0 0 80 80" aria-hidden="true">
-        <path d="M14 34h52v38H14z" fill={giftBoxColor} stroke="#14142B" strokeWidth="3" />
-        <path d="M35 34v38m-21-26h52" stroke={giftPalette.ribbon} strokeWidth="7" />
-        <path d="M40 33C18 27 19 9 31 12c8 2 9 15 9 21zm0 0c22-6 21-24 9-21-8 2-9 15-9 21z" fill={giftPalette.ribbon} stroke="#14142B" strokeWidth="3" />
-      </svg>
+      {theme !== 'christmas' && theme !== 'new_year' && (
+        <svg className="seasonal-gift" viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M14 34h52v38H14z" fill={giftBoxColor} stroke="#14142B" strokeWidth="3" />
+          <path d="M35 34v38m-21-26h52" stroke={giftPalette.ribbon} strokeWidth="7" />
+          <path d="M40 33C18 27 19 9 31 12c8 2 9 15 9 21zm0 0c22-6 21-24 9-21-8 2-9 15-9 21z" fill={giftPalette.ribbon} stroke="#14142B" strokeWidth="3" />
+        </svg>
+      )}
       <button
         type="button"
         className="seasonal-trigger"
         onClick={onActivate}
         disabled={step > 0}
-        aria-label={step > 0 ? 'Opening the letter' : `Tap the ${name} to open the letter`}
+        aria-label={
+          step > 0
+            ? theme === 'new_year' ? 'Fireworks launching; opening the letter' : 'Opening the letter'
+            : theme === 'new_year' ? 'Tap to light the fuse and launch the fireworks' : `Tap the ${name} to open the letter`
+        }
       >
-        <SeasonalMark theme={theme} className="seasonal-mark" treeColor={treeColor} />
+        <SeasonalMark
+          theme={theme}
+          className="seasonal-mark"
+          treeColor={treeColor}
+          giftBoxColor={giftBoxColor}
+          isOpening={step > 0}
+          renderGift
+        />
       </button>
       <p className="mt-4 text-lg font-bold" aria-live="polite">
-        {step === 0 ? `Tap the ${name} to open the letter` : 'Opening your letter…'}
+        {step === 0
+          ? theme === 'new_year' ? 'Tap to light the fuse' : `Tap the ${name} to open the letter`
+          : theme === 'new_year' ? 'Fireworks! Opening your letter…' : 'Opening your letter…'}
       </p>
       {step === 0 && !shakeEnabled && (
         <button type="button" className="btn-ghost btn-sm mt-3" onClick={enableShake}>
-          Enable shake to open
+          {theme === 'new_year' ? 'Enable shake to launch' : 'Enable shake to open'}
         </button>
       )}
       {message && <p className="mt-2 text-sm font-semibold" role="status">{message}</p>}

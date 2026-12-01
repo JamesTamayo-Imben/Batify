@@ -74,7 +74,8 @@
 - A local-only activity history for opened letters and future write, create, send,
   and report actions. It stores no letter or message contents and does not sync.
 - A browser install prompt where supported, with platform-specific home-screen
-  guidance when the browser requires a manual install.
+  guidance when the browser requires a manual install. Local development serves
+  the PWA manifest and service worker so browser installation can be tested on localhost.
 - Coarse device, browser, and operating-system categories in admin records.
   Existing rows are labeled Unknown because historical device details cannot be
   reconstructed.

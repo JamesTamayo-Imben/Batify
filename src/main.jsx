@@ -62,7 +62,7 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-// Service worker: production only (autoUpdate via vite-plugin-pwa)
+// Register production service workers; vite-plugin-pwa registers the dev worker.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
 }

@@ -33,17 +33,6 @@ function infinityFreePreviewConfigPlugin(env) {
   }
 }
 
-function devManifestLinkPlugin() {
-  return {
-    name: 'batify-dev-manifest-link',
-    apply: 'serve',
-    enforce: 'post',
-    transformIndexHtml(html) {
-      return html.replace(/\s*<link rel="manifest" href="\/manifest\.webmanifest"\s*\/>/, '')
-    },
-  }
-}
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   if (env.VITE_SUPABASE_ANON_KEY?.startsWith('sb_secret_')) {
@@ -57,10 +46,10 @@ export default defineConfig(({ mode }) => {
       react(),
       socialImagePlugin(env.VITE_SITE_URL),
       infinityFreePreviewConfigPlugin(env),
-      devManifestLinkPlugin(),
       VitePWA({
         registerType: 'autoUpdate',
-        injectRegister: false, // we register manually in main.jsx (PROD only)
+        injectRegister: false, // we register manually in main.jsx in production
+        devOptions: { enabled: true, type: 'module' },
         includeAssets: ['favicon.svg', 'icons/192.png', 'icons/512.png'],
         manifest: {
           name: 'Batify: birthday letters, wishes and gifts',
@@ -75,7 +64,6 @@ export default defineConfig(({ mode }) => {
           icons: [
             { src: '/icons/192.png', sizes: '192x192', type: 'image/png' },
             { src: '/icons/512.png', sizes: '512x512', type: 'image/png' },
-            { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {

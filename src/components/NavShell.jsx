@@ -24,6 +24,7 @@ export default function NavShell() {
   const [installed, setInstalled] = useState(isStandalone)
   const [installHelp, setInstallHelp] = useState(false)
   const [installError, setInstallError] = useState('')
+  const [installing, setInstalling] = useState(false)
 
   useEffect(() => {
     const onBeforeInstallPrompt = (event) => {
@@ -35,6 +36,7 @@ export default function NavShell() {
       setInstallPrompt(null)
       setInstallHelp(false)
       setInstallError('')
+      setInstalling(false)
     }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt)
@@ -46,6 +48,7 @@ export default function NavShell() {
   }, [])
 
   async function installApp() {
+    if (installing) return
     if (!installPrompt) {
       setInstallError('')
       setInstallHelp(true)
@@ -53,16 +56,19 @@ export default function NavShell() {
     }
 
     try {
+      setInstalling(true)
       setInstallError('')
-      await installPrompt.prompt()
+      const promptResult = installPrompt.prompt()
       const { outcome } = await installPrompt.userChoice
+      await promptResult
       setInstallPrompt(null)
-      if (outcome === 'accepted') setInstalled(true)
-      else setInstallHelp(true)
+      setInstallHelp(outcome !== 'accepted')
     } catch (error) {
       console.error('Could not open the Batify install prompt:', error)
       setInstallError('The install prompt could not be opened. Try “Install app” in your browser menu.')
       setInstallHelp(true)
+    } finally {
+      setInstalling(false)
     }
   }
 
@@ -88,10 +94,12 @@ export default function NavShell() {
             <p className="mt-4 max-w-xs leading-relaxed">Birthday letters, wishes, and gifts in one link.</p>
             {!installed && (
               <>
-                <button type="button" className="btn-sun mt-4" onClick={installApp}>Install Batify</button>
+                <button type="button" className="btn-sun mt-4" onClick={installApp} disabled={installing}>
+                  {installing ? 'Opening install prompt…' : 'Install Batify'}
+                </button>
                 {installHelp && !installError && (
                   <p className="mt-2 max-w-xs text-xs leading-relaxed" role="status">
-                    To install, open your browser menu and choose “Install app” or “Add to Home Screen”.
+                    This browser hasn’t offered a direct install prompt. Open its menu and choose “Install app” or “Add to Home Screen”.
                   </p>
                 )}
                 {installError && <p className="mt-2 max-w-xs text-xs font-semibold text-sun" role="alert">{installError}</p>}

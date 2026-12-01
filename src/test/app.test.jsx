@@ -15,7 +15,7 @@ import FlipCountdown from '../components/FlipCountdown'
 import GiftBox3D from '../components/GiftBox3D'
 import GiftPicker from '../components/GiftPicker'
 import ShareOptions from '../components/ShareOptions'
-import SeasonalOpener from '../components/SeasonalOpener'
+import SeasonalOpener, { EventMark } from '../components/SeasonalOpener'
 import Snowfall from '../components/Snowfall'
 import { LogoMark } from '../components/Logo'
 import AdSlot from '../components/AdSlot'
@@ -28,6 +28,7 @@ import Admin from '../pages/Admin'
 import Contact from '../pages/Contact'
 import EditPage from '../pages/EditPage'
 import { CampaignCard } from '../pages/Home'
+import { freshCreateForm } from '../pages/Create'
 import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
 import { hasOpened, markOpened, wishUnwrapped } from '../lib/opened'
 import { WishItem } from '../pages/PublicPage'
@@ -42,6 +43,20 @@ import CookieConsent from '../components/CookieConsent'
 import RequireCookieConsent from '../components/RequireCookieConsent'
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs(); localStorage.clear(); sessionStorage.clear() })
+
+describe('fresh create form', () => {
+  it('clears entered details while keeping the owner name', () => {
+    expect(freshCreateForm('Maria')).toMatchObject({
+      ownerName: 'Maria',
+      title: '',
+      letter: '',
+      birthdayDate: '',
+      revealAt: '',
+      gcashNumber: '',
+      theme: 'confetti',
+    })
+  })
+})
 
 describe('AdSlot', () => {
   it('does not load third-party ads before cookie consent', () => {
@@ -663,9 +678,22 @@ describe('seasonal campaigns', () => {
 })
 
 describe('seasonal opening', () => {
+  it('renders a compact Christmas icon for event buttons', () => {
+    const { container } = render(<EventMark theme="christmas" className="event-mark" />)
+    expect(container.querySelector('.event-mark')).toBeTruthy()
+    expect(container.querySelector('.event-mark svg')).toBeTruthy()
+    expect(container.querySelector('.christmas-scene')).toBeNull()
+  })
+
+  it('keeps the New Year event button icon compact', () => {
+    const { container } = render(<EventMark theme="new_year" className="event-mark" />)
+    expect(container.querySelector('.event-mark svg')).toBeTruthy()
+    expect(container.querySelector('.new-year-scene')).toBeNull()
+  })
+
   it('offers a Christmas tree opener and a shake alternative', () => {
     const onActivate = vi.fn()
-    const { container } = render(
+    const { container, rerender } = render(
       <SeasonalOpener
         theme="christmas"
         title="Maria’s Christmas letter"
@@ -679,8 +707,21 @@ describe('seasonal opening', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tap the Christmas tree to open the letter' }))
     expect(onActivate).toHaveBeenCalledOnce()
     expect(screen.getByRole('button', { name: 'Enable shake to open' })).toBeTruthy()
-    expect(container.querySelector('.seasonal-mark path:nth-of-type(2)').getAttribute('fill')).toBe('#1478C8')
-    expect(container.querySelector('.seasonal-gift path').getAttribute('fill')).toBe('#8B2345')
+    expect(container.querySelector('.christmas-scene').style.getPropertyValue('--christmas-tree')).toBe('#1478C8')
+    expect(container.querySelectorAll('.christmas-light-string .christmas-light')).toHaveLength(17)
+    expect(container.querySelector('.seasonal-gift--3d .gb').style.getPropertyValue('--gb-color')).toBe('#8B2345')
+    expect(container.querySelector('.seasonal-gift--3d .gb').style.getPropertyValue('--b')).toBe('var(--gift-size)')
+    rerender(
+      <SeasonalOpener
+        theme="christmas"
+        title="Maria’s Christmas letter"
+        step={1}
+        onActivate={onActivate}
+        treeColor="#1478C8"
+        giftBoxColor="#8B2345"
+      />,
+    )
+    expect(container.querySelector('.seasonal-gift--3d .gb').className).toMatch(/is-open/)
   })
 
   describe('brand mark', () => {
@@ -693,11 +734,33 @@ describe('seasonal opening', () => {
   it.each([
     ['halloween', 'pumpkin'],
     ['valentines', 'heart'],
-    ['new_year', 'fireworks'],
   ])('keeps the %s opener themed with shake as an optional alternative', (theme, name) => {
     render(<SeasonalOpener theme={theme} title="Special event wishes" step={0} onActivate={vi.fn()} />)
     expect(screen.getByRole('button', { name: `Tap the ${name} to open the letter` })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Enable shake to open' })).toBeTruthy()
+  })
+
+  it('lights the New Year fuse, launches fireworks, then reveals the letter', () => {
+    const onActivate = vi.fn()
+    const { container, rerender } = render(
+      <SeasonalOpener theme="new_year" title="New Year wishes" step={0} onActivate={onActivate} />,
+    )
+
+    expect(container.querySelector('.firework-launcher')).toBeTruthy()
+    expect(container.querySelector('.firework-stick')).toBeTruthy()
+    expect(container.querySelector('.firework-rocket')).toBeTruthy()
+    expect(container.querySelector('.seasonal-gift')).toBeNull()
+    expect(container.querySelector('.new-year-scene.is-launching')).toBeNull()
+    expect(screen.getByText('Tap to light the fuse')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Tap to light the fuse and launch the fireworks' }))
+    expect(onActivate).toHaveBeenCalledOnce()
+
+    rerender(<SeasonalOpener theme="new_year" title="New Year wishes" step={1} onActivate={onActivate} />)
+    expect(container.querySelector('.new-year-scene.is-launching .firework-burst')).toBeTruthy()
+    expect(container.querySelector('.new-year-scene.is-launching .firework-burst').style.getPropertyValue('--burst-size')).toBe('76%')
+    expect(container.querySelector('.new-year-scene.is-launching .firework-ray')).toBeTruthy()
+    expect(container.querySelector('.seasonal-opener--new-year.is-opening .seasonal-letter')).toBeTruthy()
+    expect(screen.getByText('Fireworks! Opening your letter…')).toBeTruthy()
   })
 
   it('opens when the enabled device sensor detects a shake', async () => {

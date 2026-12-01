@@ -9,7 +9,7 @@ import { postJSON } from '../lib/ajax'
 import { AADS_ZONES, SLOTS } from '../lib/ads'
 import { fireConfetti } from '../lib/confetti'
 import { formatDate, fromLocalInput } from '../lib/dates'
-import { clearDraft, loadDraft, saveDraft } from '../lib/draft'
+import { loadDraft, saveDraft } from '../lib/draft'
 import { CAMPAIGN_COLUMNS, isCampaignActive, isValidCampaignEventDate, occasionOf, upcomingCampaignDate } from '../lib/campaigns'
 import { error as buzzError, success, tap } from '../lib/haptics'
 import { rememberPage } from '../lib/mypages'
@@ -33,6 +33,14 @@ const EMPTY = {
   ownerName: '', title: '', letter: '', birthdayDate: '', revealAt: '', gcashNumber: '', theme: 'confetti',
   christmasTreeColor: CHRISTMAS_TREE_COLOR,
   christmasGiftBoxColor: CHRISTMAS_GIFT_BOX_COLOR,
+}
+
+export function freshCreateForm(ownerName, campaign) {
+  return {
+    ...EMPTY,
+    ownerName,
+    birthdayDate: campaign?.is_priority ? upcomingCampaignDate(campaign) || '' : '',
+  }
 }
 
 function Field({ id, label, hint, error, optional, children }) {
@@ -284,10 +292,11 @@ export default function Create() {
       })
       rememberPage({ slug: data.slug, token: data.editToken, title: f.title.trim() })
       recordHistory('created', `Created “${f.title.trim()}”`, `/p/${data.slug}`)
-      clearDraft()
       setResultForm({ ...f })
       setResult(data)
-      setF({ ...EMPTY, ownerName: f.ownerName })
+      const nextForm = freshCreateForm(f.ownerName, campaign)
+      setF(nextForm)
+      saveDraft(nextForm)
       success()
       window.scrollTo({ top: 0 })
     } catch (err) {
@@ -311,11 +320,9 @@ export default function Create() {
     function createAnother() {
       setResult(null)
       setResultForm(null)
-      setF({
-        ...EMPTY,
-        ownerName: resultForm?.ownerName || '',
-        birthdayDate: campaign ? upcomingCampaignDate(campaign) || '' : '',
-      })
+      const nextForm = freshCreateForm(resultForm?.ownerName || '', campaign)
+      setF(nextForm)
+      saveDraft(nextForm)
       setWiz(0)
       setErrs({})
       setError('')
